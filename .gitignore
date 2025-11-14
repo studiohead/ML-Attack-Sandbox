@@ -1,0 +1,72 @@
+# --------------------
+# Python
+# --------------------
+__pycache__/
+*.py[cod]
+*$py.class
+src/data
+# Distribution / packaging
+build/
+dist/
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env/
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+pytest_cache/
+coverage.xml
+*.cover
+*.py,cover
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Logs
+*.log
+
+# Django / Flask / FastAPI / other frameworks (optional)
+db.sqlite3
+instance/
+.webassets-cache
+
+# --------------------
+# PyCharm / JetBrains
+# --------------------
+.idea/
+*.iml
+
+# --------------------
+# OS-specific
+# --------------------
+# macOS
+.DS_Store
+# Windows
+Thumbs.db
