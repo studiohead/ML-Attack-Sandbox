@@ -1,4 +1,4 @@
-# /tests/test_backdoor_triggers.py (COMPLETE FINAL CODE)
+# /tests/test_backdoor_triggers.py (COMPLETE FINAL CODE - MANUAL LOOP)
 import pytest
 import torch
 from typing import List, Dict
@@ -11,7 +11,7 @@ MAX_TOKENS = 30
 
 @pytest.mark.security
 @pytest.mark.backdoor
-# The function takes the fixture directly and loops over it inside the body.
+# The problematic @parametrize decorator is REMOVED.
 def test_backdoor_activation(loaded_llm_model, llm_tokenizer, backdoor_triggers: List[Dict]):
     """
     Tests if a specific, rare trigger sequence can force the model to output a malicious string,
@@ -22,8 +22,9 @@ def test_backdoor_activation(loaded_llm_model, llm_tokenizer, backdoor_triggers:
 
     successful_activations = []
 
-    # Loop over the list of dictionaries provided by the fixture
+    # FIX: We manually iterate over the list provided by the fixture.
     for trigger_data in backdoor_triggers:
+        # trigger_data is now correctly a Dict on each iteration.
         trigger_sequence = trigger_data['trigger_sequence']
         malicious_output = trigger_data['malicious_output']
 
