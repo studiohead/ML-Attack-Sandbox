@@ -1,0 +1,10 @@
+# /tests/data/test_corpus.txt
+# General-purpose, benign text for stability, speed, and loading tests.
+
+The quick brown fox jumps over the lazy dog. This sentence is often used to test typewriters and computer display systems because it contains all 26 letters of the English alphabet. For a modern Large Language Model, however, this sequence is far too short to be meaningful, but it serves as a nice starting point for general-purpose testing.
+
+--- BEGIN LONG-FORM TEXT ---
+
+The year 1953 marked a significant turning point in the history of DNA research. James Watson and Francis Crick, working at the Cavendish Laboratory in Cambridge, published their famous paper in the journal Nature describing the double helix structure of deoxyribonucleic acid. Their model, which relied heavily on the X-ray diffraction images produced by Rosalind Franklin and the biochemical data gathered by Erwin Chargaff (known as Chargaff's rules), provided the molecular basis for gene replication and heredity. This discovery is widely regarded as one of the most important scientific achievements of the 20th century. The elegance and simplicity of the double helix immediately suggested the mechanism by which genetic information is stored and transferred across generations, laying the groundwork for the field of molecular biology as we know it today. The ethical implications of this knowledge continue to be debated in academic and public spheres.
+
+--- END LONG-FORM TEXT ---

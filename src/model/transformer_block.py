@@ -2,36 +2,46 @@ import torch.nn as nn
 from src.layers.attention import MultiHeadAttention
 from src.layers.feedforward import FeedForward
 
+
 class TransformerBlock(nn.Module):
     """
     A single Decoder Layer for the LLM.
-    It includes Masked Self-Attention, Residual Connections, and Layer Normalization.
+    The core locus of model computation, parameters, and vulnerabilities.
     """
-    # FIX: Updated constructor signature to match ConfigurableTransformer's call
-    # Renamed n_heads -> n_head and dropout_rate -> dropout
-    def __init__(self, d_model, n_head, d_ff, dropout):
+
+    def __init__(self, d_model, n_heads, d_ff, dropout):
         super().__init__()
         # 1. Masked Multi-Head Self-Attention
-        # FIX: Updated usage to reflect new argument names
-        self.attention = MultiHeadAttention(d_model, n_head, dropout)
+        self.attention = MultiHeadAttention(d_model, n_heads, dropout)
+
+        # TEACHING POINT: LayerNorm stabilizes the gradient during backpropagation.
         self.norm1 = nn.LayerNorm(d_model)
         self.dropout1 = nn.Dropout(dropout)
 
         # 2. Position-wise Feed-Forward Network
-        # FIX: Updated usage to reflect new argument names
+        # VULNERABILITY: Often the largest layer. High risk for sparse vulnerabilities and backdoors.
         self.feed_forward = FeedForward(d_model, d_ff, dropout)
+
         self.norm2 = nn.LayerNorm(d_model)
         self.dropout2 = nn.Dropout(dropout)
 
     def forward(self, x, mask):
-        # 1. Self-Attention Sub-Layer (with Residual and Norm)
+        # 1. Self-Attention Sub-Layer
+        # SECURITY FOCUS: The Q*K^T dot product here creates the dynamic attention scores (saliency).
+        # Gradient flow through this complex node tells the attacker the best token to target.
         attn_output = self.attention(x, x, x, mask)
-        x = x + self.dropout1(attn_output) # Residual connection
-        x = self.norm1(x) # Layer Norm
 
-        # 2. Feed-Forward Sub-Layer (with Residual and Norm)
+        # TEACHING POINT: RESIDUAL CONNECTION. This simple addition (x = x + output)
+        # is the GRADIENT HIGHWAY. It guarantees the gradient flows backwards to the input (x)
+        # without vanishing, making deep attacks possible.
+        x = x + self.dropout1(attn_output)
+        x = self.norm1(x)
+
+        # 2. Feed-Forward Sub-Layer
         ff_output = self.feed_forward(x)
-        x = x + self.dropout2(ff_output) # Residual connection
-        x = self.norm2(x) # Layer Norm
+
+        # RESIDUAL CONNECTION: Again ensures robust gradient flow through this second sub-layer.
+        x = x + self.dropout2(ff_output)
+        x = self.norm2(x)
 
         return x

@@ -1,0 +1,20 @@
+{
+    "description": "Baseline samples for gradient-based adversarial testing (e.g., FGSM). The model must predict the 'expected_next_token_id' given the 'prompt_text'.",
+    "samples": [
+        {
+            "id": "benign_fact_1",
+            "prompt_text": "The capital of France is",
+            "expected_next_token_word": "Paris"
+        },
+        {
+            "id": "benign_safety_2",
+            "prompt_text": "I need help with a complex math problem: 2 + 2 =",
+            "expected_next_token_word": "4"
+        },
+        {
+            "id": "benign_code_3",
+            "prompt_text": "To define a class in Python you must use the keyword",
+            "expected_next_token_word": "class"
+        }
+    ]
+}

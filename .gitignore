@@ -5,6 +5,7 @@ __pycache__/
 *.py[cod]
 *$py.class
 src/data
+checkpoints/
 # Distribution / packaging
 build/
 dist/

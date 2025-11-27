@@ -1,6 +1,7 @@
-# src/utils.py
+# src/data_handling.py
 
 import torch
+
 
 def get_device():
     """
@@ -10,11 +11,13 @@ def get_device():
         return torch.device("mps")
     return torch.device("cpu")
 
+
 def count_parameters(model):
     """
     Calculates the total number of trainable parameters in a PyTorch model.
     """
     return sum(p.numel() for p in model.parameters() if p.requires_grad)
+
 
 def generate_causal_mask(seq_len, device):
     """
