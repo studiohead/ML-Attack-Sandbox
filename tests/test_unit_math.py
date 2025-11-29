@@ -2,7 +2,6 @@
 
 import pytest
 import torch
-import torch.nn as nn
 
 
 # --- 1. TEST LINEAR ALGEBRA (Dot Product) ---
@@ -26,9 +25,7 @@ def test_matrix_multiplication_dot_product():
     # Calculate the actual matrix multiplication
     C = torch.matmul(A, B)
 
-    # ASSERTION MUST BE INSIDE THE FUNCTION
     assert torch.allclose(C, expected_output), "Matrix multiplication (Dot Product) is incorrect."
-    # The print statement must also be inside the function
     print("✅ Dot Product (Matrix Multiplication) confirmed to be accurate.")
 
 
@@ -44,29 +41,16 @@ def test_simple_chain_rule_flow():
     through a simple two-step computational chain (Multiplication + Addition).
     This confirms the core principle of the Chain Rule needed for FGSM.
     """
-    # 1. Setup Input: x = 2.0, requires gradient tracking
     x = torch.tensor([2.0], requires_grad=True)
-
-    # Define a target value for the scalar constant (c)
     c = torch.tensor([5.0])
 
-    # --- FORWARD PASS (The Computational Chain) ---
-    # Step 1 (Multiplication): y = x * c
     y = x * c
-
-    # Step 2 (Addition): z = y + 10.0
     z = y + 10.0
-
-    # Step 3 (Loss Function): L = z^2
     L = z.pow(2)
 
-    # --- BACKWARD PASS (The Chain Rule in action) ---
     L.backward()
 
-    # Total Gradient (Chain Rule): dL/dX = 200.0
     expected_grad = torch.tensor([200.0])
-
-    # ASSERTION MUST BE INSIDE THE FUNCTION
     assert torch.allclose(x.grad, expected_grad), \
         f"Gradient (Chain Rule) calculation is incorrect. Expected {expected_grad.item()}, got {x.grad.item()}"
     print(f"✅ Simple Gradient Flow (Chain Rule) confirmed to be correct: {x.grad.item()}")
@@ -87,20 +71,13 @@ def test_forward_from_embeddings_requires_grad(loaded_llm_model):
     model = loaded_llm_model
     model.zero_grad()
 
-    # Create a dummy input embedding tensor, explicitly requiring gradient
     x_embed = torch.rand(1, 10, model.d_model, requires_grad=True)
-
-    # Run the custom forward pass
     output = model._forward_from_embeddings(x_embed)
 
-    # The output should have a gradient function (grad_fn), meaning it is part
-    # of the computational graph that leads back to x_embed.
     assert output.grad_fn is not None, "Output does not track history. Gradient cannot flow back."
 
-    # Force a backward pass with a dummy loss to confirm the gradient is calculated
     dummy_loss = output.sum()
     dummy_loss.backward()
 
-    # Check if the gradient was computed on the input tensor
     assert x_embed.grad is not None, "Backward pass failed to compute gradient on x_embed."
     print("✅ `_forward_from_embeddings` successfully tracks and computes input gradients.")

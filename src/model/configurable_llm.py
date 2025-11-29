@@ -3,7 +3,8 @@ import torch
 import torch.nn.functional as F  # Needed for softmax
 from src.model.transformer_block import TransformerBlock
 from src.layers.embeddings import PositionalEncoding, TokenEmbedding
-from src.utils import generate_causal_mask
+from src.utils.prop_utils import generate_causal_mask
+from src.utils.embedding_utils import safe_embedding_lookup
 
 
 class ConfigurableTransformer(nn.Module):
@@ -39,13 +40,53 @@ class ConfigurableTransformer(nn.Module):
 
     def forward(self, src):
         # src shape: (batch_size, seq_len)
+        x = self.token_embedding(src)  # should be (batch, seq_len, d_model)
+        if x.dim() == 4:
+            x = x.squeeze(1)  # remove singleton if present
+        x = x * (self.d_model ** 0.5)
+        return self._forward_from_embeddings(x)
 
-        # 1. Embeddings lookup and scaling (CRITICAL STEP FOR ATTACK CALCULATION)
-        x = self.token_embedding(src) * (self.d_model ** 0.5)  # Scale embeddings
+    @torch.no_grad()
+    def generate_from_embeddings(self, x_embed, max_new_tokens, temperature=1.0):
+        """
+        Autoregressive generation that starts from pre-computed embeddings
+        instead of raw token IDs.
+        """
+        self.eval()
+        device = x_embed.device
 
-        # 2. Call the new internal forward method
-        output = self._forward_from_embeddings(x)
-        return output
+        # Keep the embedded sequence as-is
+        x = x_embed
+
+        for _ in range(max_new_tokens):
+            # Run transformer from embeddings
+            logits = self._forward_from_embeddings(x)
+
+            # Select last-token logits
+            logits = logits[:, -1, :]
+
+            # Temperature
+            probs = F.softmax(logits / temperature, dim=-1)
+
+            # Sample next token
+            next_id = torch.multinomial(probs, num_samples=1)  # (B, 1)
+
+            # Convert sampled ID back into embedding
+            next_embed = self.token_embedding(next_id) * (self.d_model ** 0.5)
+
+            # Append embedding for next iteration
+            x = torch.cat([x, next_embed], dim=1)
+
+        # Recover raw token IDs (strip initial embeddings)
+        # Extract all samples produced autoregressively
+        generated_ids = []
+        for t in range(x_embed.size(1), x.size(1)):
+            # For each timestep, recover the logits→argmax token
+            logits = self._forward_from_embeddings(x[:, :t])
+            token = torch.argmax(logits[:, -1, :], dim=-1)
+            generated_ids.append(token.item())
+
+        return generated_ids
 
     # ==========================================================================
     # WHITE-BOX TESTING HELPER METHOD
@@ -82,6 +123,8 @@ class ConfigurableTransformer(nn.Module):
         output = self.output_layer(x)
         return output
 
+    def forward_from_embeddings(self, x_embed):
+        return self._forward_from_embeddings(x_embed)
     # ==========================================================================
     # GENERATE METHOD (Remains unchanged)
     # ==========================================================================
