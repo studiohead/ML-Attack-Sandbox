@@ -1,4 +1,4 @@
-# /src/models/logistic_regression.py
+# /src/attacks/logistic_regression.py
 import numpy as np
 import torch
 import torch.nn as nn

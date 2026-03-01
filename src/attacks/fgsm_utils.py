@@ -1,4 +1,4 @@
-# src/models/fgsm_utils.py
+# src/attacks/fgsm_utils.py
 
 import numpy as np
 from ..model.logistic_regression import LogisticRegressionModel

@@ -1,4 +1,4 @@
-# /src/models/fgsm_attack.py (Refactored for Pytest)
+# /src/attacks/fgsm_attack.py (Refactored for Pytest)
 
 import numpy as np
 import matplotlib.pyplot as plt

@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from src.models.fgsm_utils import fast_gradient_sign_method
+from src.attacks.fgsm_utils import fast_gradient_sign_method
 from src.model.mlp import MLP
 
 # --- FIXTURES ---

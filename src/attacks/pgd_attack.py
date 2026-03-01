@@ -1,4 +1,4 @@
-# src/models/pgd_attack.py
+# src/attacks/pgd_attack.py
 
 import numpy as np
 

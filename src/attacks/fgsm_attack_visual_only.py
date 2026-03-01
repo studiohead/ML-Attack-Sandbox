@@ -1,11 +1,11 @@
-# src/models/fgsm_attack.py
+# src/attacks/fgsm_attack.py
 
 import numpy as np
 import matplotlib.pyplot as plt
 from sklearn import datasets
 
 from ..model.logistic_regression import LogisticRegressionModel
-from src.models.fgsm_utils import fast_gradient_sign_method
+from src.attacks.fgsm_utils import fast_gradient_sign_method
 
 
 def plot_fgsm_attack(X_orig, X_adv, y_true, model, epsilon):

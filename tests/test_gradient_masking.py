@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 from src.model.mlp import MLP
-from src.models.gradient_masking import GradientMaskingDetector
+from src.attacks.gradient_masking import GradientMaskingDetector
 
 # --- FIXTURES ---
 

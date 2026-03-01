@@ -1,7 +1,7 @@
-# src/models/gradient_masking.py
+# src/attacks/gradient_masking.py
 
 import numpy as np
-from src.models.fgsm_utils import fast_gradient_sign_method
+from src.attacks.fgsm_utils import fast_gradient_sign_method
 
 
 class GradientMaskingDetector:
